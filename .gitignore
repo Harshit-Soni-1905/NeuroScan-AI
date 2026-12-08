@@ -85,3 +85,12 @@ __MACOSX/
 # FastAPI Uploads & Temp Files
 uploads/
 temp/
+
+# Local recovery artifacts and generated MRI visualizations
+docs/integration_samples/
+reports/gradcam/
+reports/misclassified_samples/
+reports/recovery_training_history_20261128.csv
+scripts/backup_stage8_1.py
+scripts/run_recovery_training.py
+scripts/verify_recovered_checkpoint.py
