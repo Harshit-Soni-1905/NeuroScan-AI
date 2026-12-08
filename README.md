@@ -1,4 +1,4 @@
-﻿# NeuroScan AI Ã°Å¸Â§Â Ã°Å¸â€Â¬
+# NeuroScan AI 🧠🧪
 
 **Deep Learning Brain Tumor Classification & Explainable AI (Grad-CAM) Web Application**
 
@@ -7,7 +7,7 @@
 [![CUDA 12.1](https://img.shields.io/badge/CUDA-12.1-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React 18](https://img.shields.io/badge/React-18.2-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Vite](https://img.shields.io/badge/Vite-5.1-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tests Passing](https://img.shields.io/badge/Tests-60%2F60%20Passed-brightgreen)](https://docs.pytest.org/)
 
@@ -46,7 +46,7 @@ Evaluated on **474 held-out test images from 35 unseen patients** using strict p
 ---
 
 ### 3. Training & Validation Curves (Two-Phase Fine-Tuning)
-Loss and accuracy trajectories across Phase A (frozen backbone, Epochs 1Ã¢â‚¬â€œ10) and Phase B (layer4 fine-tuning, Epochs 11Ã¢â‚¬â€œ15):
+Loss and accuracy trajectories across Phase A (frozen backbone, Epochs 1–10) and Phase B (layer4 fine-tuning, Epochs 11–15):
 
 | Training & Validation Loss | Training & Validation Accuracy |
 | :---: | :---: |
@@ -55,16 +55,14 @@ Loss and accuracy trajectories across Phase A (frozen backbone, Epochs 1Ã¢â�
 
 ---
 
-### 4. Grad-CAM Visual Interpretability (Triptych Outputs)
+### 4. Grad-CAM Visual Interpretability
 Grad-CAM generates coarse localization heatmaps targeting the predicted class on `model.layer4[-1]`, blended as a float32 linear overlay ($0.6 \cdot \text{Original} + 0.4 \cdot \text{Heatmap}_{\text{JET}}$):
 
-| Original 2D Axial Slice | Grad-CAM JET Heatmap | Blended Visual Overlay | Class / Target |
-| :---: | :---: | :---: | :---: |
-| ![Meningioma Original](reports/gradcam/sample_1_meningioma_original.png) | ![Meningioma Heatmap](reports/gradcam/sample_1_meningioma_heatmap_pred_meningioma.png) | ![Meningioma Overlay](reports/gradcam/sample_1_meningioma_overlay_pred_meningioma.png) | **Meningioma** |
-| ![Glioma Original](reports/gradcam/sample_2_glioma_original.png) | ![Glioma Heatmap](reports/gradcam/sample_2_glioma_heatmap_pred_glioma.png) | ![Glioma Overlay](reports/gradcam/sample_2_glioma_overlay_pred_glioma.png) | **Glioma** |
-| ![Pituitary Original](reports/gradcam/sample_3_pituitary_original.png) | ![Pituitary Heatmap](reports/gradcam/sample_3_pituitary_heatmap_pred_pituitary.png) | ![Pituitary Overlay](reports/gradcam/sample_3_pituitary_overlay_pred_pituitary.png) | **Pituitary** |
+![Grad-CAM Visual Explainability](docs/screenshots/gradcam-explanation.png)
 
-*Note: Grad-CAM highlights convolutional activation saliency (regions that contributed to model logits). It is an interpretability aid and **not** an anatomical segmentation mask or ground truth boundary.*
+*The explainability viewer displays a synchronized three-panel comparison: (1) original grayscale input slice, (2) Grad-CAM activation heatmap normalized via the OpenCV JET colormap, and (3) float32 blended overlay ($\alpha = 0.4$) visualizing the spatial distribution of class-discriminative activation patterns that contribute to the model's predicted class. Interactive controls allow toggling between full Triptych, Overlay Focus, and Heatmap Only modes.*
+
+*Note: Grad-CAM visualizes the spatial distribution of class-discriminative activation patterns that contribute to the model's predicted class. It is an interpretability aid and **not** an anatomical segmentation mask, ground truth, or proof of clinical correctness.*
 
 ---
 
@@ -111,7 +109,7 @@ The primary user interface featuring sticky system monitoring, active compute de
 
 ![NeuroScan AI Dashboard](docs/screenshots/dashboard.png)
 
-*The dashboard landing view displays live system status (`System Ready`), hardware acceleration (`CUDA`), training epoch (`Epoch: 14`), and validation Macro F1 score (`0.9630`). The left panel provides a drag-and-drop MRI upload zone with one-click synthetic lesion generators (`Simulated Glioma`, `Simulated Meningioma`, `Simulated Pituitary`) for instant workflow demonstration, accompanied by the deep learning model specifications card.*
+*The dashboard landing view displays live system status (`System Ready`), hardware acceleration (`CUDA`), training epoch (`Epoch: 14`), and validation Macro F1 score (`0.9630`). The left panel provides a drag-and-drop MRI upload zone with one-click synthetic lesion generators (`Simulated Glioma`, `Simulated Meningioma`, `Simulated Pituitary`) for instant workflow demonstration. **These synthetic samples are generated via HTML Canvas to demonstrate the upload and application workflow; they are not real MRI scans, and predictions generated from them are not meaningful medical classification results and must not be used to evaluate model performance.** Accompanied by the deep learning model specifications card.*
 
 ---
 
@@ -129,7 +127,7 @@ Synchronized visual activation mapping highlighting discriminative regions compu
 
 ![Grad-CAM Visual Explainability](docs/screenshots/gradcam-explanation.png)
 
-*The explainability viewer displays a synchronized three-panel comparison: (1) original grayscale input slice, (2) Grad-CAM activation heatmap normalized via the OpenCV JET colormap, and (3) float32 blended overlay ($\alpha = 0.4$) visualizing spatial correlation between network attention and the enhancing lesion. Interactive controls allow toggling between full Triptych, Overlay Focus, and Heatmap Only modes.*
+*The explainability viewer displays a synchronized three-panel comparison: (1) original grayscale input slice, (2) Grad-CAM activation heatmap normalized via the OpenCV JET colormap, and (3) float32 blended overlay ($\alpha = 0.4$) visualizing the spatial distribution of class-discriminative activation patterns that contribute to the model's predicted class. Interactive controls allow toggling between full Triptych, Overlay Focus, and Heatmap Only modes.*
 
 ---
 
@@ -204,7 +202,7 @@ NeuroScan AI utilizes the benchmark **Brain Tumor Dataset** published by Jun Che
   - **15 slices** ($0.49\%$) are $256 \times 256$ pixels (all 15 belong to Patient `108931`, Pituitary class).
   - All images in the dataset are square; no non-square dimensions ($256 \times 512$) exist.
   - During preprocessing, all slices are bilinearly interpolated to $224 \times 224$ for ResNet50 input.
-- **Orientation**: Pre-extracted 2D axial slices exclusively. The model is trained strictly on 2D axial slices; no coronal or sagittal images are present or used.
+- **Orientation**: Pre-extracted 2D axial slices exclusively. The model is trained strictly on 2D axial slices; no coronal or sagittal images are present or used. **Coronal and sagittal acquisitions are not validated or supported by the trained model.**
 
 ### Patient-Level Partitioning
 To prevent patient-overlap data leakage, splitting is strictly enforced at the **Patient ID** level:
@@ -240,26 +238,25 @@ MRI scanner signal values are arbitrary, unitless radiofrequency intensities ($0
 Every input slice undergoes a deterministic 4-step preprocessing pipeline:
 
 ```
-[Uploaded Image (PNG/JPEG) / Raw Array]
-                  Ã¢â€â€š
-                  Ã¢â€“Â¼
-1. 2D Slice Decode & Grayscale Conversion: PIL Image mode 'L'
-                  Ã¢â€â€š
-                  Ã¢â€“Â¼
-2. Dynamic Per-Image Min-Max Scaling: I_norm = (I - min) / (max - min + 1e-8) -> [0.0, 1.0]
-                  Ã¢â€â€š
-                  Ã¢â€“Â¼
-3. Channel Replication: Stack 1 grayscale channel into 3 identical channels (H, W, 3)
-                  Ã¢â€â€š
-                  Ã¢â€“Â¼
-4. Evaluation Transforms:
-   - Resize to (224, 224) via bilinear interpolation
-   - PyTorch ImageNet Standardization:
-     mean = [0.485, 0.456, 0.406]
-     std  = [0.229, 0.224, 0.225]
-                  Ã¢â€â€š
-                  Ã¢â€“Â¼
-[Model Input Tensor: (1, 3, 224, 224)]
+[Uploaded MRI Image]
+        |
+        v
+1. Decode image and convert to grayscale
+        |
+        v
+2. Per-image min-max normalization
+        |
+        v
+3. Replicate grayscale into 3 channels
+        |
+        v
+4. Resize to 224 x 224
+        |
+        v
+5. Apply ImageNet normalization
+        |
+        v
+[Model Input: 1 x 3 x 224 x 224]
 ```
 
 ---
@@ -279,19 +276,32 @@ The classification backbone is a 50-layer deep residual network (`torchvision.mo
 ### Two-Phase Training Strategy
 
 ```
-Phase A: Warmup Classification Head (Epochs 1Ã¢â‚¬â€œ10)
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Backbone Frozen: conv1, layer1, layer2, layer3, layer4 (requires_grad = False)
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Head Trainable: fc layer only (2048 -> 3, 6,147 parameters)
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Optimizer: AdamW (lr = 3e-4, weight_decay = 1e-4)
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Scheduler: StepLR (step_size = 10, gamma = 0.1)
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ Batch Size: 4 with Mixed Precision (torch.amp.autocast with GradScaler)
-                               Ã¢â€â€š
-                               Ã¢â€“Â¼ (Epoch 10 Transition)
-Phase B: Deep Fine-Tuning (Epochs 11Ã¢â‚¬â€œ15)
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Backbone Partially Unfrozen: layer4 residual blocks unfrozen (requires_grad = True)
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Head Trainable: fc layer (total 14,970,883 trainable parameters)
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Early Layers Frozen: conv1, layer1, layer2, layer3 remain frozen (8,543,296 parameters)
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ Optimizer: AdamW (reduced lr = 1e-4 for stable weight updates)
+Phase A: Warmup Classification Head (Epochs 1-10)
++-----------------------------------------------+
+| Backbone Frozen: conv1, layer1, layer2,       |
+| layer3, layer4 (requires_grad = False)        |
+| Head Trainable: fc layer only (2048 -> 3,     |
+| 6,147 parameters)                             |
+| Optimizer: AdamW (lr = 3e-4, weight_decay     |
+| = 1e-4)                                       |
+| Scheduler: StepLR (step_size = 10,            |
+| gamma = 0.1)                                  |
+| Batch Size: 4 with Mixed Precision            |
+| (torch.amp.autocast with GradScaler)          |
++-----------------------------------------------+
+                        |
+                        v (Epoch 10 Transition)
+Phase B: Deep Fine-Tuning (Epochs 11-15)
++-----------------------------------------------+
+| Backbone Partially Unfrozen: layer4 residual  |
+| blocks unfrozen (requires_grad = True)        |
+| Head Trainable: fc layer (total 14,970,883    |
+| trainable parameters)                         |
+| Early Layers Frozen: conv1, layer1, layer2,   |
+| layer3 remain frozen (8,543,296 parameters)   |
+| Optimizer: AdamW (reduced lr = 1e-4 for       |
+| stable weight updates)                        |
++-----------------------------------------------+
 ```
 
 ### Inverse Class-Frequency Loss Weighting
@@ -317,8 +327,8 @@ The model checkpoint was selected based on validation performance at **Epoch 14*
 | **Macro F1-Score** | **0.9630** | **0.8964** | -0.0666 |
 | **Macro Precision** | 0.9671 | **0.8959** | -0.0712 |
 | **Macro Recall** | 0.9597 | **0.8971** | -0.0626 |
-| **Weighted F1-Score** | Ã¢â‚¬â€ | **0.9053** | Ã¢â‚¬â€ |
-| **Multiclass ROC-AUC (OvR)** | Ã¢â‚¬â€ | **0.9856** | Ã¢â‚¬â€ |
+| **Weighted F1-Score** | — | **0.9053** | — |
+| **Multiclass ROC-AUC (OvR)** | — | **0.9856** | — |
 | **Cross-Entropy Loss** | 0.1018 | **0.2280** | +0.1262 |
 
 *Generalization Note: Patient-level splitting was enforced to eliminate patient-overlap leakage across train, val, and test splits; validation (F1: 0.9630) and held-out test (F1: 0.8964) reflect performance on distinct patient cohorts.*
@@ -332,7 +342,7 @@ Computed on the 474 held-out test images across 35 unseen patients:
 | **Glioma** | 217 | 0.9352 | 0.9309 | 0.9330 | 0.9891 |
 | **Pituitary Tumor** | 140 | 0.9275 | 0.9143 | 0.9209 | 0.9925 |
 | **Macro Average** | **474** | **0.8959** | **0.8971** | **0.8964** | **0.9856** |
-| **Weighted Average** | **474** | **0.9057** | **0.9051** | **0.9053** | Ã¢â‚¬â€ |
+| **Weighted Average** | **474** | **0.9057** | **0.9051** | **0.9053** | — |
 
 ### Confusion Matrix (Test Set: 474 Slices)
 ```
@@ -422,8 +432,8 @@ Benchmarked on an **NVIDIA GeForce RTX 3050 Laptop GPU** (4.0 GB VRAM) running P
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/NeuroScan.git
-cd NeuroScan
+git clone https://github.com/Harshit-Soni-1905/NeuroScan-AI.git
+cd NeuroScan-AI
 
 # Create Python virtual environment
 python -m venv .venv
@@ -505,14 +515,14 @@ Model weights (`best_model.pth`) have a file size of **204.25 MB** (214,173,790 
   # Expected: 3205ebed0f53bbcb7b46156367c5ccd1a7a8897e497cd8549fb0fed8030fd792
   ```
 
-**Option B: Train From Scratch via Deterministic Recovery Runner**
+**Option B: Train From Scratch**
 ```powershell
 # Set deterministic environment variables (PowerShell)
 $env:CUBLAS_WORKSPACE_CONFIG = ":4096:8"
 $env:PYTHONHASHSEED = "42"
 
 # Execute two-phase training (Phase A: 10 epochs, Phase B: 5 epochs)
-python scripts/run_recovery_training.py
+python scripts/train.py
 ```
 
 ---
@@ -571,8 +581,10 @@ Accepts an image file (`multipart/form-data`) and requires a valid `X-API-Key` h
 ```bash
 curl -X POST "http://127.0.0.1:8000/predict" \
   -H "X-API-Key: your-secure-random-api-key-here" \
-  -F "file=@docs/integration_samples/validation_meningioma.png"
+  -F "file=@sample_mri.png"
 ```
+
+*Use a local MRI scan file named `sample_mri.png` (or any PNG/JPEG axial brain MRI slice). You can obtain sample images from the Figshare dataset after Step 4, or use the built-in synthetic demo generator in the web dashboard.*
 
 **Response (200 OK):**
 ```json
@@ -598,8 +610,10 @@ Generates classification probabilities plus base64-encoded PNGs of the Grad-CAM 
 ```bash
 curl -X POST "http://127.0.0.1:8000/explain?target_class=0" \
   -H "X-API-Key: your-secure-random-api-key-here" \
-  -F "file=@docs/integration_samples/validation_meningioma.png"
+  -F "file=@sample_mri.png"
 ```
+
+*Use a local MRI scan file named `sample_mri.png`. The optional `target_class` parameter (0=Meningioma, 1=Glioma, 2=Pituitary) specifies which class to explain; if omitted, the model's predicted class is used.*
 
 **Response (200 OK):**
 ```json
@@ -668,13 +682,14 @@ python -m pytest tests/ backend/tests/ -v
 
 ## License & Acknowledgements
 
-### License Notice
-This repository does not currently include a formal open-source license file (`LICENSE`). All rights are reserved for this educational research prototype. A permissive open-source license (such as MIT or Apache 2.0) may be added prior to formal public distribution.
-
-### Dataset License & Attribution
+### License
+The NeuroScan AI project code is licensed under the **MIT License** (see [LICENSE](LICENSE)).
 
 The Jun Cheng Brain Tumor Dataset is distributed under the **Creative Commons Attribution 4.0 International (CC BY 4.0)** license.
 
+Third-party libraries, datasets, and external assets remain subject to their respective licenses and terms.
+
+### Dataset License & Attribution
 Source: [Jun Cheng, Brain Tumor Dataset, Figshare](https://doi.org/10.6084/m9.figshare.1512427)
 
 License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
@@ -714,15 +729,4 @@ If you use the dataset or reference this project, cite the original Figshare dat
 
 ---
 
-*NeuroScan AI Ã¢â‚¬â€ Educational Research Prototype. Built with PyTorch, FastAPI, and React.*
-
-## License
-
-The original NeuroScan AI project code is licensed under the [MIT License](LICENSE).
-
-Third-party libraries, datasets, and external assets remain subject to their respective licenses and terms.
-
-
-
-
-
+*NeuroScan AI — Educational Research Prototype. Built with PyTorch, FastAPI, and React.*
