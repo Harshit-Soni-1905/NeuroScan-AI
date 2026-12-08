@@ -1,4 +1,4 @@
-# NeuroScan AI 🧠🧪
+# NeuroScan AI 
 
 **Deep Learning Brain Tumor Classification & Explainable AI (Grad-CAM) Web Application**
 
