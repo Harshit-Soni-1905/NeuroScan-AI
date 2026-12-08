@@ -1,0 +1,98 @@
+{
+  "benchmark_metadata": {
+    "timestamp": "2026-11-28 14:30:51 UTC",
+    "device": "cuda:0",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pytorch_version": "2.5.1+cu121",
+    "cuda_version": "12.1",
+    "batch_size": 1,
+    "prediction_iterations": 50,
+    "gradcam_iterations": 30,
+    "preprocessing_iterations": 30,
+    "total_pipeline_iterations": 30
+  },
+  "sample_metadata": {
+    "source_npy": "data/processed/images/10.npy",
+    "sample_png": "docs\\integration_samples\\validation_meningioma.png",
+    "patient_id": "101016",
+    "split": "val",
+    "true_label": 1,
+    "true_label_name": "Meningioma",
+    "file_size_bytes": 72116
+  },
+  "checkpoint_metadata": {
+    "checkpoint_path": "checkpoints\\best_model.pth",
+    "epoch": 1,
+    "val_loss": 0.6,
+    "val_macro_f1": 0.79,
+    "load_time_ms": 1005.04
+  },
+  "classification_output": {
+    "predicted_class": "Pituitary",
+    "predicted_class_index": 2,
+    "confidence": 1.0,
+    "probabilities": {
+      "Meningioma": 0.0,
+      "Glioma": 0.0,
+      "Pituitary": 1.0
+    }
+  },
+  "latency_metrics_ms": {
+    "preprocessing": {
+      "mean_ms": 4.835,
+      "median_ms": 4.519,
+      "p95_ms": 6.623,
+      "std_ms": 1.008,
+      "min_ms": 3.735,
+      "max_ms": 7.738
+    },
+    "prediction_forward_pass": {
+      "mean_ms": 6.198,
+      "median_ms": 5.484,
+      "p95_ms": 9.539,
+      "std_ms": 1.579,
+      "min_ms": 4.448,
+      "max_ms": 11.158
+    },
+    "gradcam_cam_backprop": {
+      "mean_ms": 93.03,
+      "median_ms": 76.679,
+      "p95_ms": 151.362,
+      "std_ms": 30.584,
+      "min_ms": 64.009,
+      "max_ms": 161.442
+    },
+    "gradcam_overlay_blending": {
+      "mean_ms": 9.031,
+      "median_ms": 8.518,
+      "p95_ms": 11.605,
+      "std_ms": 1.314,
+      "min_ms": 7.625,
+      "max_ms": 12.855
+    },
+    "gradcam_total": {
+      "mean_ms": 102.06,
+      "median_ms": 85.585,
+      "p95_ms": 160.739,
+      "std_ms": 30.362,
+      "min_ms": 71.888,
+      "max_ms": 169.309
+    },
+    "total_execution_pipeline": {
+      "mean_ms": 116.574,
+      "median_ms": 114.685,
+      "p95_ms": 131.26,
+      "std_ms": 9.371,
+      "min_ms": 99.458,
+      "max_ms": 147.738
+    }
+  },
+  "memory_metrics": {
+    "steady_state_allocated_mb": 294.21,
+    "steady_state_reserved_mb": 416.0,
+    "peak_allocated_mb": 387.33,
+    "peak_reserved_mb": 416.0,
+    "total_vram_mb": 4095.5,
+    "peak_vram_fraction_pct": 10.16
+  }
+}

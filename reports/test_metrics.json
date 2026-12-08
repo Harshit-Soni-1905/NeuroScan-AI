@@ -1,0 +1,72 @@
+{
+  "checkpoint": "checkpoints/best_model.pth",
+  "selected_epoch": 14,
+  "validation_macro_f1": 0.9630456195946392,
+  "test_dataset_size": 474,
+  "test_patients_count": 35,
+  "test_loss": 0.22795463114007247,
+  "test_accuracy": 0.9050632911392406,
+  "macro_precision": 0.8959071390230812,
+  "macro_recall": 0.8971050454921422,
+  "macro_f1": 0.8964439171614152,
+  "weighted_f1": 0.9053464376676561,
+  "multiclass_roc_auc_ovr": 0.9855932736878036,
+  "per_class_metrics": {
+    "Meningioma": {
+      "precision": 0.825,
+      "recall": 0.8461538461538461,
+      "f1_score": 0.8354430379746836,
+      "roc_auc": 0.9751490339725634,
+      "support": 117
+    },
+    "Glioma": {
+      "precision": 0.9351851851851852,
+      "recall": 0.9308755760368663,
+      "f1_score": 0.9330254041570438,
+      "roc_auc": 0.9891158170309671,
+      "support": 217
+    },
+    "Pituitary": {
+      "precision": 0.927536231884058,
+      "recall": 0.9142857142857143,
+      "f1_score": 0.920863309352518,
+      "roc_auc": 0.9925149700598802,
+      "support": 140
+    }
+  },
+  "confusion_matrix": [
+    [
+      99,
+      8,
+      10
+    ],
+    [
+      15,
+      202,
+      0
+    ],
+    [
+      6,
+      6,
+      128
+    ]
+  ],
+  "confusion_matrix_normalized": [
+    [
+      0.8462,
+      0.0684,
+      0.0855
+    ],
+    [
+      0.0691,
+      0.9309,
+      0.0
+    ],
+    [
+      0.0429,
+      0.0429,
+      0.9143
+    ]
+  ],
+  "total_misclassifications": 45
+}

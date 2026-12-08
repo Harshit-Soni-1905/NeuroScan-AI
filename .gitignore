@@ -1,0 +1,87 @@
+# Python Bytecode & Runtime
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+.venv/
+build/
+develop-eggs/
+dist/
+frontend/dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Frontend Node Modules & Package Manager Caches
+node_modules/
+**/node_modules/
+.pnpm-store/
+
+# Testing & Linting Caches
+.pytest_cache/
+**/.pytest_cache/
+
+# Logs & Debug Output
+*.log
+logs/
+reports/training.log
+
+# Temporary, Scratchpad & Backup Files
+.bak_stage83/
+**/.bak_stage83/
+backups/
+**/backups/
+*.bak
+*.bak*
+*.bak_stage83
+
+# PyTorch Checkpoints & Models
+*.pth
+*.pt
+*.ckpt
+models/saved/
+checkpoints/*.pth
+checkpoints/*.pt
+# Preserve checkpoint configuration and class mapping metadata
+!checkpoints/class_mapping.json
+!checkpoints/training_config.json
+
+# Datasets
+data/raw/
+data/processed/
+*.mat
+*.h5
+*.csv
+# Preserve evaluation and report CSV files
+!reports/*.csv
+!reports/**/*.csv
+
+# Environment Variables & Secrets
+**/.env
+**/.env.*
+# Explicitly keep environment templates tracked
+!.env.example
+!**/.env.example
+
+# IDE & OS Metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+__MACOSX/
+
+# FastAPI Uploads & Temp Files
+uploads/
+temp/
