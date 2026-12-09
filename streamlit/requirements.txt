@@ -1,0 +1,23 @@
+# Streamlit Community Cloud deployment requirements
+# CPU-only PyTorch; no CUDA wheels. Matches NeuroScan AI inference stack.
+# Use PyTorch CPU wheel index to ensure CPU-only wheels are installed on Linux.
+
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+
+streamlit>=1.38.0
+
+# PyTorch CPU (no CUDA) - exact version parity with training environment
+torch==2.5.1
+torchvision==0.20.1
+
+# Core scientific & computer vision
+numpy>=2.0.0
+pillow>=10.0.0
+opencv-python-headless>=4.8.0
+
+# Configuration
+python-dotenv>=1.0.0
+
+# Hugging Face Hub for public checkpoint download
+huggingface_hub>=0.20.0
