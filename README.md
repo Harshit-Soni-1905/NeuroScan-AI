@@ -11,7 +11,16 @@
 [![Vite](https://img.shields.io/badge/Vite-5.1-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tests Passing](https://img.shields.io/badge/Tests-60%2F60%20Passed-brightgreen)](https://docs.pytest.org/)
 
-NeuroScan AI is an educational research prototype designed to classify brain tumors from contrast-enhanced magnetic resonance imaging (MRI) scans and provide visual interpretability through **Gradient-weighted Class Activation Mapping (Grad-CAM)**. Powered by a fine-tuned **ResNet50** convolutional neural network, a security-conscious **FastAPI** backend, and a **React + Tailwind CSS** dashboard, the system classifies 2D axial MRI slices into **Meningioma**, **Glioma**, or **Pituitary** tumors while surfacing the spatial regions influencing model logits.
+NeuroScan AI is an educational research prototype designed to classify brain tumors from contrast-enhanced magnetic resonance imaging (MRI) scans and provide visual interpretability through **Gradient-weighted Class Activation Mapping (Grad-CAM)**. Powered by a fine-tuned **ResNet50** convolutional neural network, a **React + Tailwind CSS** dashboard, and two inference paths, a local FastAPI backend for development and a Vercel-to-Hugging-Face serverless path for the public deployment, the system classifies supported 2D axial MRI slices into **Meningioma**, **Glioma**, or **Pituitary** tumors while surfacing the spatial regions influencing model logits.
+
+## Live Application & Model
+
+- **Live application:** [NeuroScan AI](https://neuroscan-ai-harshit-1619.vercel.app)
+- **Hugging Face inference Space:** [NeuroScan Inference](https://huggingface.co/spaces/HarshitSoni1905/neuroscan-inference)
+- **Hugging Face model repository:** [NeuroScan AI Model](https://huggingface.co/HarshitSoni1905/NeuroScan-AI-Model)
+- **Source code:** [GitHub repository](https://github.com/Harshit-Soni-1905/NeuroScan-AI/tree/vercel-deployment)
+
+The public frontend is hosted on Vercel. Its serverless API routes securely forward image uploads to the Hugging Face Gradio Space, where model inference and Grad-CAM generation run. The Hugging Face access token is stored as a server-side Vercel environment variable and is never included in the browser bundle. The local FastAPI backend remains available for development and research workflows; it is not the backend used by the public deployment.
 
 ---
 
@@ -135,57 +144,43 @@ Synchronized visual activation mapping highlighting discriminative regions compu
 
 ```mermaid
 flowchart TD
-    subgraph ClientLayer["Frontend Client (React 18 + Vite + Tailwind CSS)"]
-        UI["Web Dashboard<br/>(http://localhost:3000)"]
-        UploadComp["FileUpload Component<br/>(Drag & Drop / Demo Generator)"]
-        PredComp["PredictionCard Component<br/>(Confidence Gauge & Probabilities)"]
-        CamComp["GradCAMViewer Component<br/>(Triptych & Focus Overlay Modes)"]
-        APIClient["API Service (api.js)<br/>(X-API-Key Header Injection)"]
+    subgraph Browser["User Browser"]
+        UI["React 18 + Vite + Tailwind dashboard"]
+        Upload["MRI image upload"]
+        Viewer["Prediction card + Grad-CAM viewer"]
+        UI --> Upload
+        UI --> Viewer
     end
-
-    subgraph APIGateway["FastAPI Backend Gateway (Port 8000)"]
-        CORS["CORS Middleware<br/>(Restricted Development Origins)"]
-        AuthMiddleware["API Key Auth (auth.py)<br/>(Constant-Time secrets.compare_digest)"]
-        RateLimiter["Rate Limiter (slowapi)<br/>(Predict: 10/min, Explain: 5/min)"]
-        StreamGuard["Upload Size Guard<br/>(10 MB Cap, 64 KB Streaming Chunks)"]
+    subgraph Vercel["Vercel Production Deployment"]
+        Routes["Serverless API routes"]
+        Health["GET /api/health"]
+        Predict["POST /api/predict"]
+        Explain["POST /api/explain"]
+        Secret["HF_TOKEN server-side environment variable"]
+        Routes --> Health
+        Routes --> Predict
+        Routes --> Explain
+        Secret -. "Authorization token" .-> Routes
     end
-
-    subgraph ServiceLayer["Core Services (backend/app/services/)"]
-        ImgService["ImageService<br/>(PIL Decode -> Grayscale -> Min-Max Scaling -> 3-Channel Stack -> ImageNet Standardization)"]
-        ModelService["ModelService (Singleton)<br/>(Re-entrant threading.Lock for CUDA Synchronization)"]
+    subgraph HuggingFace["Hugging Face Space"]
+        Gradio["Gradio API"]
+        Model["ResNet50 three-class classifier"]
+        GradCAM["Grad-CAM generation"]
+        Gradio --> Model
+        Model --> GradCAM
     end
-
-    subgraph ModelLayer["PyTorch Inference & Explainability Engine"]
-        ResNet["ResNet50 Backbone<br/>(ImageNet Weights, Layer4 Fine-Tuned)"]
-        Head["Classification Head<br/>(Linear: 2048 -> 3 Logits)"]
-        GradCAM["Grad-CAM Module<br/>(Target: model.layer4[-1], ReLU Rectification)"]
-        Blending["OpenCV Overlay Pipeline<br/>(Bilinear Upsample -> JET Colormap -> Float32 Blend)"]
+    Upload -->|"Multipart PNG/JPEG"| Predict
+    Upload -->|"Multipart PNG/JPEG"| Explain
+    UI -->|"Health status"| Health
+    Predict -->|"Authenticated request"| Gradio
+    Explain -->|"Authenticated request"| Gradio
+    Gradio -->|"Prediction / heatmap / overlay"| Routes
+    Routes -->|"JSON response"| Viewer
+    subgraph Local["Local Development Path (separate)"]
+        FastAPI["FastAPI backend on 127.0.0.1:8000"]
+        LocalModel["Local ResNet50 checkpoint"]
+        FastAPI --> LocalModel
     end
-
-    subgraph StorageLayer["Data & Checkpoint Storage"]
-        Weights[("checkpoints/best_model.pth<br/>(Epoch 14, Val Macro F1: 0.9630)")]
-        Manifest[("data/processed/manifest.csv<br/>(SHA-256 Provenance Digest)")]
-        Splits[("data/processed/splits.json<br/>(Patient-Level Train / Val / Test)")]
-    end
-
-    UI --> UploadComp
-    UploadComp --> APIClient
-    APIClient -->|HTTP POST Multipart + X-API-Key| CORS
-    CORS --> AuthMiddleware
-    AuthMiddleware --> RateLimiter
-    RateLimiter --> StreamGuard
-    StreamGuard --> ImgService
-    ImgService --> ModelService
-    ModelService --> ResNet
-    Weights -.->|Load Weights at Startup| ModelService
-    ResNet --> Head
-    Head -->|Logits| ModelService
-    ModelService -->|Target Logit Backprop| GradCAM
-    ResNet -.->|Hook Activation Maps| GradCAM
-    GradCAM --> Blending
-    Blending --> ModelService
-    ModelService --> PredComp
-    ModelService --> CamComp
 ```
 
 ---
@@ -464,23 +459,25 @@ pip install slowapi h5py pytest
 
 ### Step 3: Configure Environment Variables
 
+The following variables configure the **local FastAPI backend**. They are not the credentials used by the public Vercel deployment.
+
 ```bash
 # Copy the environment template
 cp .env.example .env
 ```
 
-Edit `.env` to configure your local settings:
+Edit `.env` for local backend development:
 ```ini
 API_HOST=127.0.0.1
 API_PORT=8000
 DEBUG=True
 API_KEY_ENABLED=true
 NEUROSCAN_API_KEY=your-secure-random-api-key-here
-VITE_API_URL=http://127.0.0.1:8000
-VITE_NEUROSCAN_API_KEY=your-secure-random-api-key-here
 CHECKPOINT_PATH=checkpoints/best_model.pth
 DEVICE=cuda
 ```
+
+**Production on Vercel:** Configure `HF_TOKEN` in the Vercel project environment variables for the environments you deploy. Keep it server-side. Do not create a `VITE_HF_TOKEN` variable or place the token in frontend code. The Vercel API routes read `HF_TOKEN` on the server and use it to authenticate with the Hugging Face Space.
 
 ---
 
@@ -527,7 +524,7 @@ python scripts/train.py
 
 ---
 
-### Step 6: Launch FastAPI Backend Server
+### Step 6: Launch the Local FastAPI Backend
 
 ```bash
 # Start backend on http://127.0.0.1:8000
@@ -539,23 +536,26 @@ python -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
 
 ---
 
-### Step 7: Launch React Frontend Dashboard
+### Step 7: Run the Frontend
 
-In a separate terminal:
+For frontend development and layout work, start the Vite development server:
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-- Open your browser at: `http://localhost:3000` (or `http://localhost:5173`).
-- Use the drag-and-drop uploader to upload an axial brain MRI slice (PNG/JPEG) or click **Load Demo Scan** to test with simulated lesion profiles.
+- Open the URL printed by Vite, normally `http://127.0.0.1:3000`.
+- **Important:** Vite serves the React interface only. The production `/api/*` endpoints are Vercel serverless functions and are not started by `npm run dev` alone. For a complete production-like local run, use the Vercel CLI with the project linked and `HF_TOKEN` configured in the local Vercel environment.
+- The public, fully integrated application is available at [neuroscan-ai-harshit-1619.vercel.app](https://neuroscan-ai-harshit-1619.vercel.app).
 
 ---
 
-## API Endpoints & Usage
+## Local FastAPI API Endpoints
+
+The endpoints in this section document the **local FastAPI backend** started in Step 6. They are not the public production API. The deployed React application uses the Vercel routes `/api/health`, `/api/predict`, and `/api/explain`, which proxy requests to the Hugging Face Space.
 
 ### 1. Health Check (`GET /health`)
-Public endpoint reporting backend health, model load status, active device, and validation macro F1.
+Local FastAPI endpoint reporting backend health, model load status, active device, and validation macro F1.
 
 ```bash
 curl -X GET "http://127.0.0.1:8000/health"
@@ -663,7 +663,7 @@ python -m pytest tests/ backend/tests/ -v
 
 ## Operational Limitations & Security Notice
 
-1. **Client-Side API Key Exposure**: The environment variable `VITE_NEUROSCAN_API_KEY` is bundled directly into compiled client JavaScript assets at build time by Vite. Anyone inspecting client network requests or browser source bundles can view this key. Consequently, this authentication pattern is strictly suitable for **local and internal demonstration prototypes only**, not public multi-tenant production.
+1. **Local API Key Exposure**: The legacy/local Vite environment variable `VITE_NEUROSCAN_API_KEY`, if used, is bundled into compiled client JavaScript and is visible to browser users. It must not be used for public production authentication. The current production frontend does not send this key: it calls same-origin Vercel serverless routes, and the Hugging Face `HF_TOKEN` is read only on the server. Never expose `HF_TOKEN` through a `VITE_*` variable or frontend source code.
 2. **Process-Local GPU Inference Lock**: The model backend uses a process-local lock (`_inference_lock` in `ModelService`) to synchronize CUDA forward passes and backward Grad-CAM hooks. Multi-worker GPU deployment (`uvicorn --workers > 1`) on a single GPU is unsupported without additional external coordination mechanisms (such as centralized request queues, IPC, or Redis).
 3. **Unencrypted HTTP Development**: The local prototype operates over plain HTTP and does not provide TLS encryption; traffic is unencrypted in transit.
 4. **2D Slices vs. 3D Volumes**: The system processes pre-extracted 2D axial slices and does not support native 3D volumetric DICOM series or NIfTI files (`.dcm`, `.nii`, `.nii.gz`).
