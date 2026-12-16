@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Activity, Cpu, ShieldAlert, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+import { Activity, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { checkHealth } from '../services/api';
 
 export default function Navbar() {
@@ -23,15 +23,20 @@ export default function Navbar() {
 
   useEffect(() => {
     fetchHealthStatus();
-    const interval = setInterval(fetchHealthStatus, 30000); // Check every 30s
+    const interval = setInterval(fetchHealthStatus, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  const apiReady = Boolean(
+    health?.hf_token_configured &&
+    health?.space_reachable &&
+    health?.predict_endpoint_available &&
+    health?.explain_endpoint_available
+  );
 
   return (
     <header className="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-
-        {/* Logo and Title */}
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
             <Activity className="w-6 h-6 text-white animate-pulse" />
@@ -47,36 +52,30 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Status Badge & System Info */}
         <div className="flex items-center space-x-4">
           {loading && !health ? (
             <div className="flex items-center space-x-2 text-xs text-slate-400">
               <RefreshCw className="w-3.5 h-3.5 animate-spin text-cyan-400" />
-              <span>Connecting to API...</span>
+              <span>Connecting to inference API...</span>
             </div>
-          ) : error || !health?.model_loaded ? (
-            <div className="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-medium">
+          ) : error || !health?.hf_token_configured || !health?.space_reachable ? (
+            <div
+              className="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-medium"
+              title={health?.error || 'The Hugging Face inference service could not be reached.'}
+            >
               <AlertCircle className="w-4 h-4" />
-              <span className="hidden md:inline">Backend Offline or Model Not Loaded</span>
+              <span className="hidden md:inline">
+                {!health?.hf_token_configured ? 'API Configuration Error' : 'Inference Service Unreachable'}
+              </span>
               <span className="md:hidden">Offline</span>
             </div>
           ) : (
-            <div className="flex items-center space-x-3">
-              <div className="hidden lg:flex items-center space-x-3 text-xs text-slate-300 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/60">
-                <div className="flex items-center space-x-1">
-                  <Cpu className="w-3.5 h-3.5 text-cyan-400" />
-                  <span className="uppercase font-semibold text-cyan-300">{health.device}</span>
-                </div>
-                <span className="text-slate-600">|</span>
-                <span>Epoch: <strong className="text-white">{health.checkpoint_epoch}</strong></span>
-                <span className="text-slate-600">|</span>
-                <span>Val F1: <strong className="text-emerald-400">{health.val_macro_f1?.toFixed(4)}</strong></span>
-              </div>
-
-              <div className="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 animate-pulse" />
-                <span>System Ready</span>
-              </div>
+            <div
+              className="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium"
+              title="The Hugging Face Space is reachable and the expected Gradio endpoints are published. A successful MRI inference has not yet been verified."
+            >
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <span>{apiReady ? 'Inference API Reachable' : 'Space Reachable, Checking Endpoints'}</span>
             </div>
           )}
 
@@ -88,7 +87,6 @@ export default function Navbar() {
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-cyan-400' : ''}`} />
           </button>
         </div>
-
       </div>
     </header>
   );
