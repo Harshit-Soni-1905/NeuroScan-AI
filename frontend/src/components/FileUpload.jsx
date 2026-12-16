@@ -134,6 +134,22 @@ export default function FileUpload({ onFileSelected, selectedFile, previewUrl, o
         )}
       </div>
 
+      {/* MRI-only upload warning */}
+      <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+        <div className="flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-amber-300">MRI Images Only</p>
+            <p className="text-xs text-amber-100/80 leading-relaxed">
+              Upload only brain MRI scans in PNG or JPEG format. This application does not verify whether an uploaded image is a genuine MRI. Non-MRI images may produce inaccurate or misleading predictions.
+            </p>
+            <p className="text-xs text-amber-200/70 leading-relaxed">
+              Research and educational prototype only. Not intended for medical diagnosis or treatment decisions.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Drag & Drop Area */}
       {!selectedFile ? (
         <div
