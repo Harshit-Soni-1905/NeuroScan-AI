@@ -670,15 +670,6 @@ python -m pytest tests/ backend/tests/ -v
 
 ---
 
-## Future Improvements & Roadmap
-
-- [ ] **3D Volumetric Architectures**: Transition from 2D ResNet50 transfer learning to 3D convolutional models (e.g., 3D ResNet, UNet, or Med3D) capable of consuming full volumetric DICOM / NIfTI MRI series across axial, coronal, and sagittal planes.
-- [ ] **Out-of-Distribution (OOD) Detection**: Integrate Mahalanobis distance scoring, energy-based OOD rejection, or Monte Carlo Dropout uncertainty estimation to reject non-brain images and healthy scans.
-- [ ] **Conformal Prediction**: Provide distribution-free prediction sets with mathematical guarantees on error rates.
-- [ ] **Production Gateway & TLS**: Implement a production reverse proxy (Nginx or Envoy) terminating HTTPS/TLS with server-side session authentication (OAuth2/OIDC) to eliminate client-side key exposure.
-- [ ] **Distributed GPU Queuing**: Decouple FastAPI endpoints from GPU execution using Celery, Redis, or Ray Serve for multi-worker asynchronous task dispatch.
-
----
 
 ## License & Acknowledgements
 
